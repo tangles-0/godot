@@ -15,13 +15,13 @@ public:
 			internal_size(p_internal_size),
 			target_size(p_target_size) {
 		const float ratio = float(p_internal_size.x) / float(MAX(1, p_target_size.x));
-		if (ratio >= 0.9f) {
+		if (ratio >= 0.83f) {
 			quality = NVSDK_NGX_PerfQuality_Value_DLAA;
-		} else if (ratio >= 0.58f) {
+		} else if (ratio >= 0.62f) {
 			quality = NVSDK_NGX_PerfQuality_Value_MaxQuality;
-		} else if (ratio >= 0.48f) {
+		} else if (ratio >= 0.54f) {
 			quality = NVSDK_NGX_PerfQuality_Value_Balanced;
-		} else if (ratio >= 0.3f) {
+		} else if (ratio >= 0.41f) {
 			quality = NVSDK_NGX_PerfQuality_Value_MaxPerf;
 		} else {
 			quality = NVSDK_NGX_PerfQuality_Value_UltraPerformance;
