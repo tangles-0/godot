@@ -630,6 +630,13 @@ if env["use_ngx"]:
         else:
             env["ngx_sdk_path"] = ngx_sdk_path
             env.AppendUnique(CPPDEFINES=["NGX_ENABLED"])
+            env.AppendUnique(
+                CPPPATH=[
+                    os.path.join(ngx_sdk_path, "include"),
+                    "#thirdparty/volk",
+                    "#thirdparty/vulkan/include",
+                ]
+            )
 
 if env["use_aftermath"]:
     if env["platform"] == "windows":

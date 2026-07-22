@@ -19,16 +19,19 @@ At runtime, place the desired feature libraries from
 `lib/Linux_x86_64/rel/` beside the Godot executable. Ray Reconstruction uses
 `libnvidia-ngx-dlssd.so.*`.
 
-The current stage:
+The native backend:
 
 - requests NGX's Vulkan instance and device extensions;
 - initializes and shuts down NGX with Godot's Vulkan handles;
 - queries and logs DLSS and Ray Reconstruction capability;
-- leaves evaluation on the existing Streamline backend.
+- creates an NGX Ray Reconstruction feature for each DLSS render context;
+- evaluates that feature on Godot's Vulkan command buffer with the path tracer's
+  color, depth, motion-vector, albedo, normal/roughness, and hit-distance
+  buffers.
 
-The next stage is an NGX implementation of `RendererRD::DLSSEffect` that creates
-and evaluates `NVSDK_NGX_Feature_RayReconstruction` with the path tracer's
-color, depth, motion-vector, albedo, normal/roughness, and hit-distance buffers.
+The Linux backend currently implements Ray Reconstruction/DLAA for the path
+tracer. It does not implement standalone DLSS Super Resolution or DLSS Frame
+Generation.
 
 The NVIDIA headers and libraries are proprietary and are not vendored into
 Godot. Supplying `ngx_sdk_path` means accepting NVIDIA's RTX SDK license.

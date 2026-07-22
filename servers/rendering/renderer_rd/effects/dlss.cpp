@@ -30,19 +30,27 @@
 
 #include "dlss.h"
 
-#ifdef STREAMLINE_ENABLED
-#define ENABLE_DLSS 1
-#endif
-
-#ifdef ENABLE_DLSS
+#if defined(STREAMLINE_ENABLED)
 #include "drivers/streamline/streamline_context.h"
 #include "servers/rendering/renderer_rd/storage_rd/material_storage.h"
 #include "servers/rendering/renderer_rd/uniform_set_cache_rd.h"
+#elif defined(NGX_ENABLED)
+#include "drivers/ngx/ngx_context.h"
+#include "servers/rendering/renderer_rd/storage_rd/material_storage.h"
+#include "servers/rendering/renderer_rd/uniform_set_cache_rd.h"
+
+// Vulkan types must be declared before the NGX Vulkan headers.
+// clang-format off
+#include "thirdparty/volk/volk.h"
+#include <nvsdk_ngx_helpers_dlssd.h>
+#include <nvsdk_ngx_helpers_vk.h>
+#include <nvsdk_ngx_helpers_dlssd_vk.h>
+// clang-format on
 #endif
 
 using namespace RendererRD;
 
-#ifdef ENABLE_DLSS
+#if defined(STREAMLINE_ENABLED)
 
 // Texture layout/state constants (avoid including Vulkan/D3D12 headers here).
 static constexpr uint64_t DLSS_VK_IMAGE_LAYOUT_SHADER_READ_ONLY = 5;
@@ -578,6 +586,8 @@ bool DLSSEffect::is_ready(DLSSContext *p_context) {
 	}
 	return true;
 }
+#elif defined(NGX_ENABLED)
+#include "dlss_ngx.inc"
 #else
 DLSSEffect::DLSSEffect() {}
 DLSSEffect::~DLSSEffect() {}

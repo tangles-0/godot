@@ -122,11 +122,12 @@ void RenderForwardClustered::RenderBufferDataForwardClustered::dlss_rr_ensure_bu
 			RD::TEXTURE_USAGE_SAMPLING_BIT |
 			RD::TEXTURE_USAGE_CAN_COPY_FROM_BIT;
 
-	// Diffuse Albedo: RGB surface color for non-metals (RGBA8; fixes warbling on some surfaces).
+	// Diffuse Albedo: RGB surface color for non-metals. Match the rgba16f
+	// storage image declaration used by the path-tracing shader.
 	render_buffers->create_texture(
 			RB_SCOPE_DLSS_RR,
 			RB_TEX_DLSS_RR_DIFFUSE_ALBEDO,
-			RD::DATA_FORMAT_R8G8B8A8_UNORM,
+			RD::DATA_FORMAT_R16G16B16A16_SFLOAT,
 			usage_bits,
 			RD::TEXTURE_SAMPLES_1);
 
@@ -138,11 +139,12 @@ void RenderForwardClustered::RenderBufferDataForwardClustered::dlss_rr_ensure_bu
 			usage_bits,
 			RD::TEXTURE_SAMPLES_1);
 
-	// Normal + Roughness: World space normals (RGB) + roughness (A)
+	// Normal + Roughness: World space normals (RGB) + roughness (A). This is
+	// packed logically for DLSS-RR, while remaining rgba16f for shader accuracy.
 	render_buffers->create_texture(
 			RB_SCOPE_DLSS_RR,
 			RB_TEX_DLSS_RR_NORMAL_ROUGHNESS,
-			RD::DATA_FORMAT_R8G8B8A8_SNORM,
+			RD::DATA_FORMAT_R16G16B16A16_SFLOAT,
 			usage_bits,
 			RD::TEXTURE_SAMPLES_1);
 

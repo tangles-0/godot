@@ -53,6 +53,8 @@
 
 #ifdef STREAMLINE_ENABLED
 #include "drivers/streamline/streamline_context.h"
+#elif defined(NGX_ENABLED)
+#include "drivers/ngx/ngx_context.h"
 #endif
 
 static Transform2D _canvas_get_transform(RendererViewport::Viewport *p_viewport, RendererCanvasCull::Canvas *p_canvas, RendererViewport::Viewport::CanvasData *p_canvas_data, const Vector2 &p_vp_size) {
@@ -1054,7 +1056,11 @@ void RendererViewport::viewport_set_scaling_3d_mode(RID p_viewport, RSE::Viewpor
 		return;
 	}
 	if (p_mode == RSE::VIEWPORT_SCALING_3D_MODE_DLSS) {
-#ifndef STREAMLINE_ENABLED
+#if defined(NGX_ENABLED)
+		if (!NGXContext::get().is_ray_reconstruction_available()) {
+			ERR_PRINT_ONCE_ED("DLSS Ray Reconstruction is not available because native NGX failed to initialize or the feature library could not be loaded.");
+		}
+#elif !defined(STREAMLINE_ENABLED)
 		ERR_PRINT_ONCE_ED("DLSS is not available because Streamline support was not compiled into the engine.");
 #else
 		if (StreamlineContext::get().slInit == nullptr) {

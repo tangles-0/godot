@@ -8,5 +8,12 @@ ngx_sdk_path = env["ngx_sdk_path"]
 env_ngx.Prepend(CPPPATH=[ngx_sdk_path + "/include"])
 env_ngx.add_source_files(env.drivers_sources, "*.cpp")
 
+# The renderer-side DLSSEffect backend also consumes the NGX/Vulkan headers.
+env.Prepend(CPPPATH=[
+    ngx_sdk_path + "/include",
+    "#thirdparty/volk",
+    "#thirdparty/vulkan/include",
+])
+
 # Keep the SDK archive after Godot's driver archive in the final link order.
 env.Append(LIBS=[env.File(ngx_sdk_path + "/lib/Linux_x86_64/libnvsdk_ngx.a")])
