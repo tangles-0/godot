@@ -200,6 +200,8 @@ opts.Add(BoolVariable("d3d12", "Enable the Direct3D 12 rendering driver on suppo
 opts.Add(BoolVariable("metal", "Enable the Metal rendering driver on supported platforms (Apple arm64 only)", False))
 opts.Add(BoolVariable("use_volk", "Use the volk library to load the Vulkan loader dynamically", True))
 opts.Add(BoolVariable("use_streamline", "Enable Streamline support", True))
+opts.Add(BoolVariable("use_ngx", "Enable native NVIDIA NGX support (Linux Vulkan)", False))
+opts.Add(("ngx_sdk_path", "Path to the NVIDIA DLSS/NGX SDK", ""))
 opts.Add(BoolVariable("use_aftermath", "Enable NVIDIA Nsight Aftermath GPU crash dump support", False))
 opts.Add(BoolVariable("accesskit", "Enable the AccessKit driver for screen reader support", True))
 opts.Add(BoolVariable("angle", "Enable the ANGLE rendering driver for OpenGL ES 3.0 on supported platforms", True))
@@ -610,6 +612,24 @@ if env["use_streamline"]:
         env.AppendUnique(CPPDEFINES=["STREAMLINE_ENABLED"])
     else:
         env["use_streamline"] = False
+
+if env["use_ngx"]:
+    if env["platform"] != "linuxbsd" or not env["vulkan"]:
+        print_warning("Native NVIDIA NGX support currently requires Linux with Vulkan.")
+        env["use_ngx"] = False
+    elif not env["ngx_sdk_path"]:
+        print_warning("Native NVIDIA NGX support requires ngx_sdk_path.")
+        env["use_ngx"] = False
+    else:
+        ngx_sdk_path = os.path.abspath(env["ngx_sdk_path"])
+        ngx_header = os.path.join(ngx_sdk_path, "include", "nvsdk_ngx_vk.h")
+        ngx_library = os.path.join(ngx_sdk_path, "lib", "Linux_x86_64", "libnvsdk_ngx.a")
+        if not os.path.isfile(ngx_header) or not os.path.isfile(ngx_library):
+            print_warning("Native NVIDIA NGX SDK headers or Linux library were not found under ngx_sdk_path.")
+            env["use_ngx"] = False
+        else:
+            env["ngx_sdk_path"] = ngx_sdk_path
+            env.AppendUnique(CPPDEFINES=["NGX_ENABLED"])
 
 if env["use_aftermath"]:
     if env["platform"] == "windows":

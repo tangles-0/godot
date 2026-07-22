@@ -53,6 +53,10 @@
 #include "drivers/streamline/streamline_context.h"
 #endif
 
+#ifdef NGX_ENABLED
+#include "drivers/ngx/ngx_context.h"
+#endif
+
 #define FORCE_SEPARATE_PRESENT_QUEUE 0
 #define PRINT_FRAMEBUFFER_FORMAT 0
 
@@ -8522,7 +8526,11 @@ Error RenderingDevice::initialize(RenderingContextDriver *p_context, DisplayServ
 #ifdef STREAMLINE_ENABLED
 		streamline_enabled = (StreamlineContext::get().slInit != nullptr ? " - Streamline" : "");
 #endif
-		Engine::get_singleton()->print_header(vformat("%s %s - %s%s - Using Device #%d: %s - %s", get_device_api_name(), get_device_api_version(), rendering_method, streamline_enabled, device_index, _get_device_vendor_name(device), device.name));
+		String ngx_enabled = "";
+#ifdef NGX_ENABLED
+		ngx_enabled = (NGXContext::get().is_initialized() ? " - NGX" : "");
+#endif
+		Engine::get_singleton()->print_header(vformat("%s %s - %s%s%s - Using Device #%d: %s - %s", get_device_api_name(), get_device_api_version(), rendering_method, streamline_enabled, ngx_enabled, device_index, _get_device_vendor_name(device), device.name));
 	}
 
 	// Pick the main queue family. It is worth noting we explicitly do not request the transfer bit, as apparently the specification defines

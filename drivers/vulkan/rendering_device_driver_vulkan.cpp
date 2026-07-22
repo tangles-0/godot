@@ -42,6 +42,10 @@
 #include "drivers/streamline/streamline.h"
 #endif
 
+#ifdef NGX_ENABLED
+#include "drivers/ngx/ngx_context.h"
+#endif
+
 #include "drivers/aftermath/aftermath.h"
 
 #if defined(SWAPPY_FRAME_PACING_ENABLED)
@@ -633,6 +637,18 @@ Error RenderingDeviceDriverVulkan::_initialize_device_extensions() {
 	}
 
 	_register_requested_device_extension(VK_KHR_DRIVER_PROPERTIES_EXTENSION_NAME, false);
+
+#ifdef NGX_ENABLED
+	Vector<CharString> ngx_instance_extensions;
+	Vector<CharString> ngx_device_extensions;
+	if (NGXContext::get_required_vulkan_extensions(ngx_instance_extensions, ngx_device_extensions)) {
+		for (const CharString &extension_name : ngx_device_extensions) {
+			if (!requested_device_extensions.has(extension_name)) {
+				_register_requested_device_extension(extension_name, false);
+			}
+		}
+	}
+#endif
 
 	uint32_t device_extension_count = 0;
 	VkResult err = vkEnumerateDeviceExtensionProperties(physical_device, nullptr, &device_extension_count, nullptr);
@@ -1940,6 +1956,13 @@ Error RenderingDeviceDriverVulkan::initialize(uint32_t p_device_index, uint32_t 
 
 	err = _initialize_device(queue_create_info);
 	ERR_FAIL_COND_V_MSG(err != OK, err, "Couldn't initialize Vulkan device. This may be caused by an incompatible or outdated graphics driver.");
+
+#ifdef NGX_ENABLED
+	NGXContext::get().initialize_vulkan(
+			(void *)context_driver->instance_get(),
+			(void *)physical_device,
+			(void *)vk_device);
+#endif
 
 	err = _initialize_allocator();
 	ERR_FAIL_COND_V_MSG(err != OK, err, "Couldn't initialize Vulkan memory allocator. This may be caused by an incompatible or outdated graphics driver.");
@@ -7704,6 +7727,10 @@ RenderingDeviceDriverVulkan::RenderingDeviceDriverVulkan(RenderingContextDriverV
 }
 
 RenderingDeviceDriverVulkan::~RenderingDeviceDriverVulkan() {
+#ifdef NGX_ENABLED
+	NGXContext::get().shutdown_vulkan();
+#endif
+
 #if defined(STREAMLINE_ENABLED)
 	if (Streamline::get_singleton()) {
 		Streamline::get_singleton()->emit_marker(STREAMLINE_MARKER_BEFORE_DEVICE_DESTROY);

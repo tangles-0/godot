@@ -71,6 +71,10 @@ SConscript("png/SCsub")
 # Streamline
 SConscript("streamline/SCsub")
 
+# Native NVIDIA NGX (Linux Vulkan)
+if env["use_ngx"]:
+    SConscript("ngx/SCsub")
+
 # Aftermath
 SConscript("aftermath/SCsub")
 

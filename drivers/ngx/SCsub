@@ -1,0 +1,12 @@
+#!/usr/bin/env python
+
+Import("env")
+
+env_ngx = env.Clone()
+ngx_sdk_path = env["ngx_sdk_path"]
+
+env_ngx.Prepend(CPPPATH=[ngx_sdk_path + "/include"])
+env_ngx.add_source_files(env.drivers_sources, "*.cpp")
+
+# Keep the SDK archive after Godot's driver archive in the final link order.
+env.Append(LIBS=[env.File(ngx_sdk_path + "/lib/Linux_x86_64/libnvsdk_ngx.a")])
