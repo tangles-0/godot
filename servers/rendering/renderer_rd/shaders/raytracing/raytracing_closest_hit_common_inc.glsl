@@ -31,12 +31,12 @@ HitData compute_hit_data() {
 	h.geometry_idx = gl_InstanceCustomIndexEXT;
 	GeometryData geom = geometries[h.geometry_idx];
 
-	// Custom hit groups may reference vertex color in their fragment code, so
-	// pull all attributes; default HGs can skip color for perf.
+	// StandardMaterial3D may use vertex color as albedo, while custom hit groups
+	// may reference COLOR directly, so both paths need all attributes.
 #ifdef RT_CUSTOM_HIT_GROUP
 	VertexAttributes attrs = fetch_vertex_attributes(geom, attribs, FETCH_ALL);
 #else
-	VertexAttributes attrs = fetch_vertex_attributes(geom, attribs, FETCH_UV | FETCH_TBN);
+	VertexAttributes attrs = fetch_vertex_attributes(geom, attribs, FETCH_ALL);
 #endif
 	h.uv = attrs.uv;
 	h.color = attrs.color;

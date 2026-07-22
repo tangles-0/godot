@@ -157,8 +157,10 @@ enum {
 // Material flags for RT (matches GLSL mat_flags bit layout).
 enum {
 	RT_MAT_FLAG_HAS_NORMAL_MAP = 1u,
-	RT_MAT_FLAG_HAS_EMISSION_TEX = 2u,
+	RT_MAT_FLAG_HAS_EMISSION = 2u,
 	RT_MAT_FLAG_POINT_FILTER = 4u,
+	RT_MAT_FLAG_USE_VERTEX_COLOR = 8u,
+	RT_MAT_FLAG_SRGB_VERTEX_COLOR = 16u,
 };
 
 // Index format for RT geometry (matches GLSL fetch_indices).

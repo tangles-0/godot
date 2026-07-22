@@ -369,6 +369,16 @@ void main() {
 
 	// Texture sampling.
 	vec4 albedo_tex = sample_material_texture(mat.albedo_texture_idx, uv, mat.flags);
+	if ((mat.flags & 8u) != 0u) {
+		vec4 vertex_color = h.color;
+		if ((mat.flags & 16u) != 0u) {
+			vertex_color.rgb = mix(
+					pow((vertex_color.rgb + vec3(0.055)) / vec3(1.055), vec3(2.4)),
+					vertex_color.rgb / vec3(12.92),
+					lessThan(vertex_color.rgb, vec3(0.04045)));
+		}
+		albedo_tex *= vertex_color;
+	}
 	vec3 albedo = albedo_tex.rgb * mat.albedo_color.rgb;
 	vec3 orm = sample_material_texture(mat.orm_texture_idx, uv, mat.flags).rgb;
 	float roughness = saturate(orm.g * mat.roughness);
@@ -510,6 +520,9 @@ void main() {
 	uv = uv * mat.uv1_scale + mat.uv1_offset;
 	float alpha = texture(sampler2D(bindless_textures[nonuniformEXT(mat.albedo_texture_idx)], SAMPLER_LINEAR_WITH_MIPMAPS_REPEAT), uv).a;
 	alpha *= mat.albedo_color.a;
+	if ((mat.flags & 8u) != 0u) {
+		alpha *= fetch_color(geom, i0, i1, i2, bary).a;
+	}
 
 	if (alpha < 0.5) {
 		ignoreIntersectionEXT;

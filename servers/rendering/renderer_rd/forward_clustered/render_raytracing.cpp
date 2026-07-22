@@ -1409,6 +1409,13 @@ RTMaterialData *RenderRaytracing::process_material(RID p_material_rid, uint16_t 
 
 	RendererRD::MaterialStorage *material_storage = RendererRD::MaterialStorage::get_singleton();
 	RendererRD::TextureStorage *texture_storage = RendererRD::TextureStorage::get_singleton();
+	const String rt_shader_code = material_storage->material_get_shader_code_rt(p_material_rid);
+	if (rt_shader_code.contains("albedo_tex *= COLOR")) {
+		mat.flags |= RT_MAT_FLAG_USE_VERTEX_COLOR;
+	}
+	if (rt_shader_code.contains("Vertex Color is sRGB: Enabled")) {
+		mat.flags |= RT_MAT_FLAG_SRGB_VERTEX_COLOR;
+	}
 
 	// Helper lambda to get texture from material parameter
 	// p_srgb should be true for color textures (albedo, emission) that need sRGB->linear conversion
@@ -1455,7 +1462,7 @@ RTMaterialData *RenderRaytracing::process_material(RID p_material_rid, uint16_t 
 	RID emission_rd = get_material_texture("texture_emission", true);
 	if (emission_rd.is_valid()) {
 		mat.emission_texture_idx = bindless_block->add_texture(emission_rd);
-		mat.flags |= RT_MAT_FLAG_HAS_EMISSION_TEX;
+		mat.flags |= RT_MAT_FLAG_HAS_EMISSION;
 		// Set sensible defaults for emission when texture is present
 		mat.emission_color[0] = 1.0f;
 		mat.emission_color[1] = 1.0f;
@@ -1640,6 +1647,7 @@ RTMaterialData *RenderRaytracing::process_material(RID p_material_rid, uint16_t 
 		mat.emission_color[0] = c.r;
 		mat.emission_color[1] = c.g;
 		mat.emission_color[2] = c.b;
+		mat.flags |= RT_MAT_FLAG_HAS_EMISSION;
 	}
 
 	Variant emission_energy_var = material_storage->material_get_param(p_material_rid, "emission_energy");
